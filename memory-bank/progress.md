@@ -12,3 +12,9 @@
 - `computeAll` calcula los KPIs y agrupa los datos mensuales en un solo recorrido de los movimientos.
 - Pasaron 8 de 8 pruebas, incluidas tres nuevas que cubren la equivalencia con el cálculo anterior, los importes decimales, un mes con solo egresos y la lista vacía.
 - El build de TypeScript y Vite terminó sin errores.
+
+## Skill comunitaria — Vitest — 2026-12-07
+
+- Comparé `antfu/skills/vitest` con `patternsdev/skills/vite-bundle-optimization`. Elegí Vitest para cubrir un error de agrupación mensual con una prueba de regresión.
+- Con `TZ=America/Los_Angeles`, `computeMonthlyData` y `computeAll` agrupaban `2025-12-01` en `Nov 2025`. Ambos ahora extraen `YYYY-MM` directamente de la fecha sin hora.
+- Validé con Vitest 4.1.4 en una copia temporal del frontend. Antes del cambio hubo 3 fallos, incluidas las dos regresiones. Después pasaron 10 de 10 pruebas tanto en la ejecución focalizada como en la suite completa. El build de TypeScript y Vite terminó correctamente.

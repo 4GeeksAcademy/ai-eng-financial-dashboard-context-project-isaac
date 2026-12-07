@@ -199,6 +199,29 @@ describe("computeMonthlyData", () => {
   });
 });
 
+describe("date-only monthly grouping", () => {
+  it.each([
+    { name: "computeMonthlyData", group: computeMonthlyData },
+    {
+      name: "computeAll",
+      group: (movements: FinancialMovement[]) => computeAll(movements).monthlyData,
+    },
+  ])("$name keeps the first day in its calendar month", ({ group }) => {
+    const movements: FinancialMovement[] = [
+      { ...sampleMovements[0], create_date: "2025-12-01" },
+    ];
+
+    expect(group(movements)).toEqual([
+      {
+        month: "Dec 2025",
+        income: 1000,
+        outcome: 0,
+        profitPercent: 100,
+      },
+    ]);
+  });
+});
+
 describe("formatters", () => {
   it("formats currency without decimals", () => {
     expect(formatCurrency(1234.56)).toBe("$1,235");
