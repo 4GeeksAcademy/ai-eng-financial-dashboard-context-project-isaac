@@ -8,7 +8,7 @@ import {
   type KPIMetrics,
   type MonthlyDataPoint,
 } from "@/lib/financial-types";
-import { computeKPIs, computeMonthlyData } from "@/lib/financial-utils";
+import { computeAll } from "@/lib/financial-utils";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "";
 
@@ -29,8 +29,9 @@ function App() {
   useEffect(() => {
     fetchFinancialData()
       .then((movements) => {
-        setMetrics(computeKPIs(movements));
-        setMonthlyData(computeMonthlyData(movements));
+        const { metrics, monthlyData } = computeAll(movements);
+        setMetrics(metrics);
+        setMonthlyData(monthlyData);
       })
       .catch(() => {
         setError(

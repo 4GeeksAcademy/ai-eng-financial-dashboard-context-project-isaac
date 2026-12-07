@@ -66,6 +66,56 @@ export function computeMonthlyData(
     });
 }
 
+export function computeAll(movements: FinancialMovement[]): {
+  metrics: KPIMetrics
+  monthlyData: MonthlyDataPoint[]
+} {
+  let totalIncome = 0
+  let totalOutcome = 0
+  const monthlyMap: Record<string, { income: number; outcome: number }> = {}
+
+  for (const m of movements) {
+    if (m.operation_type === "income") {
+      totalIncome += m.amount
+    } else {
+      totalOutcome += m.amount
+    }
+
+    const yearMonthKey = toYearMonthKey(new Date(m.create_date))
+    if (!monthlyMap[yearMonthKey]) {
+      monthlyMap[yearMonthKey] = { income: 0, outcome: 0 }
+    }
+
+    if (m.operation_type === "income") {
+      monthlyMap[yearMonthKey].income += m.amount
+    } else {
+      monthlyMap[yearMonthKey].outcome += m.amount
+    }
+  }
+
+  const profit = totalIncome - totalOutcome
+  const profitPercent = totalIncome > 0 ? (profit / totalIncome) * 100 : 0
+
+  const monthlyData = Object.keys(monthlyMap)
+    .sort()
+    .map((yearMonthKey) => {
+      const { income, outcome } = monthlyMap[yearMonthKey]
+      const monthProfit = income - outcome
+      const monthProfitPercent = income > 0 ? (monthProfit / income) * 100 : 0
+      return {
+        month: formatMonthYearLabel(yearMonthKey),
+        income,
+        outcome,
+        profitPercent: monthProfitPercent,
+      }
+    })
+
+  return {
+    metrics: { totalIncome, totalOutcome, profit, profitPercent },
+    monthlyData,
+  }
+}
+
 export function formatCurrency(value: number): string {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
