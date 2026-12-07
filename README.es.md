@@ -49,6 +49,36 @@ Si necesitas apuntar a otro backend, copia `frontend/.env.example` como `.env` y
 - Backend: http://localhost:8000
 - Documentación API: http://localhost:8000/docs
 
+### Cómo comprobar que la aplicación está en marcha
+
+Son dos comprobaciones distintas y ninguna sustituye a la otra.
+
+1. Estado de los contenedores:
+
+   ```bash
+   docker compose ps
+   ```
+
+   Los servicios `frontend` y `backend` deben aparecer como `Up`. Esto solo indica que los procesos están levantados: `docker-compose.yml` no define `healthcheck`, así que no verás el estado `healthy` y Compose no vigila la API.
+
+2. Respuesta del backend:
+
+   ```bash
+   curl -i http://localhost:8000/health
+   ```
+
+   Se espera `HTTP/1.1 200 OK` y el cuerpo `{"status":"ok"}`. Esto indica que FastAPI atiende peticiones, pero no que el frontend esté sirviendo ni que los datos sean correctos. El backend usa `--reload`, así que un contenedor `Up` puede tener la API caída o reiniciándose.
+
+### Cómo comprobar el período real de los datos
+
+Los datos son simulados y sus fechas se generan a partir del día de ejecución, por lo que el rango cambia con el tiempo. No te fíes del encabezado del dashboard (hoy un texto fijo, `2024 - Full Year`): consulta el rango que devuelve la API.
+
+```bash
+curl http://localhost:8000/api/metrics/facets
+```
+
+Los campos `min_date` y `max_date` de la respuesta son el período real. Por ejemplo, el 2026-12-07 devolvieron `2025-12-02` y `2026-11-27`. Al cerrar una tarea que toque datos o el encabezado, compara ese rango con el texto mostrado en http://localhost:5173 y regístralo en `verification.md`.
+
 ---
 
 Este y muchos otros proyectos son construidos por estudiantes como parte de los [Coding Bootcamps](https://4geeksacademy.com/) de 4Geeks Academy. Encuentra más acerca de los [cursos](https://4geeksacademy.com/es/comparar-programas) de [Ingeniería de IA](https://4geeksacademy.com/es/coding-bootcamps/ingenieria-ia), [Data Science & Machine Learning](https://4geeksacademy.com/es/coding-bootcamps/curso-datascience-machine-learning), [Ciberseguridad](https://4geeksacademy.com/es/coding-bootcamps/curso-ciberseguridad) y [Full-Stack Software Developer con IA](https://4geeksacademy.com/es/coding-bootcamps/programador-full-stack).
