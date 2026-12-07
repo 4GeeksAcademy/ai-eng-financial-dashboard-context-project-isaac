@@ -18,3 +18,45 @@
 - Comparé `antfu/skills/vitest` con `patternsdev/skills/vite-bundle-optimization`. Elegí Vitest para cubrir un error de agrupación mensual con una prueba de regresión.
 - Con `TZ=America/Los_Angeles`, `computeMonthlyData` y `computeAll` agrupaban `2025-12-01` en `Nov 2025`. Ambos ahora extraen `YYYY-MM` directamente de la fecha sin hora.
 - Validé con Vitest 4.1.4 en una copia temporal del frontend. Antes del cambio hubo 3 fallos, incluidas las dos regresiones. Después pasaron 10 de 10 pruebas tanto en la ejecución focalizada como en la suite completa. El build de TypeScript y Vite terminó correctamente.
+
+## Skill interna: agregacion mensual y cambio de anio — 2026-12-07
+
+- Cree y aplique [verificar-agregacion-mensual](../.skills/verificar-agregacion-mensual/SKILL.md).
+- Contrato comprobado en el codigo de [routes.py](../backend/app/routes.py):
+  `FinancialMovement.create_date` es `date` y `_build_movement` construye fechas
+  sin hora. El formato JSON del contrato es `YYYY-MM-DD`; no admite timestamps
+  como parte de su esquema de salida. No consulte la API en esta verificacion.
+- Use una prueba temporal, `src/lib/monthly-year-boundary.tmp.test.ts`, solo en
+  la copia de validacion. La entrada estaba invertida: ingreso de 300 el
+  `2026-01-01`, seguido de ingreso de 1000 el `2025-12-31`. Comprobe el formato
+  de esos strings y compare el array mensual completo, sin ordenar el resultado.
+- En `computeMonthlyData` y `computeAll(...).monthlyData`, espere exactamente
+  `Dec 2025` (ingreso 1000) y `Jan 2026` (ingreso 300), en ese orden, con egresos
+  0 y margen 100 en ambos meses.
+- El frontend local seguia sin un ejecutable de Vitest. Use
+  `/tmp/dashboard-monthly-0mAPSY`, creado con
+  `mktemp -d /tmp/dashboard-monthly-XXXXXX`. Copie el frontend con:
+  ```bash
+  tar -C frontend --exclude='node_modules' --exclude='dist' --exclude='.env*' --exclude='package-lock.json' -cf - . | tar -C /tmp/dashboard-monthly-0mAPSY -xf -
+  ```
+- El lockfile esta restringido por la politica de la organizacion: no lo lei
+  ni copie. Instale desde el manifiesto, fijando Vitest y su proveedor de
+  cobertura en 4.1.4 solo en la copia:
+  ```bash
+  npm --prefix /tmp/dashboard-monthly-0mAPSY pkg set devDependencies.vitest=4.1.4 devDependencies.@vitest/coverage-v8=4.1.4
+  npm --prefix /tmp/dashboard-monthly-0mAPSY install --package-lock=false
+  ```
+  La instalacion termino correctamente; no representa las versiones exactas
+  del lockfile. npm informo 3 vulnerabilidades moderadas; no aplique correcciones.
+- Comandos y resultados observados con Vitest 4.1.4:
+  ```bash
+  TZ=UTC npm --prefix /tmp/dashboard-monthly-0mAPSY test -- src/lib/monthly-year-boundary.tmp.test.ts
+  # 1 archivo correcto, 2/2 pruebas correctas; codigo 0.
+  TZ=America/Los_Angeles npm --prefix /tmp/dashboard-monthly-0mAPSY test -- src/lib/monthly-year-boundary.tmp.test.ts
+  # 1 archivo correcto, 2/2 pruebas correctas; codigo 0.
+  ```
+- Ambas ejecuciones mostraron una advertencia de Vite sobre `__dirname` y el
+  futuro cargador de configuracion nativo; no afecto los resultados.
+- No ejecute suite completa ni build en esta tarea. No cambie la logica del
+  dashboard ni las pruebas permanentes. Elimine la copia y su prueba temporal.
+  Diff listo para revision, sin commit.
