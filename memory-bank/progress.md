@@ -1,3 +1,7 @@
+## Inventario y estado del proyecto
+
+El [registro consolidado](#registro-consolidado-de-skills--2026-12-07) describe las tres skills comunitarias y las dos internas, con sus decisiones y evidencias. Para las skills internas, abre [formato-financiero](../.skills/formato-financiero/SKILL.md) y [verificar-agregacion-mensual](../.skills/verificar-agregacion-mensual/SKILL.md) directamente en `.skills/`. [Estado actual](estado-actual.md) identifica los resultados vigentes y la línea base histórica.
+
 ## Accesibilidad de los gráficos — 2026-12-07
 
 - Skill aplicada: `accessibility`.
@@ -109,3 +113,48 @@ Revisión completada el 2026-12-07. Escala de la guía de 1 (bajo) a 3 (alto), a
 
 - En el Codespace de 4Geeks, `docker compose exec -T frontend npm run lint` ejecutó `eslint .` con ESLint 9.39.4 sobre el commit `ea4430f` y terminó con código de salida `0`.
 - Una segunda ejecución con `--max-warnings 0 --format json` verificó 18 archivos analizados, 0 errores y 0 advertencias. El resultado se obtuvo con la configuración de ESLint del proyecto.
+
+## Registro consolidado de skills — 2026-12-07
+
+El frontend usa React con TypeScript y Vite. [Su manifiesto](../frontend/package.json) declara `build` (`tsc -b && vite build`), `lint` (`eslint .`) y `test` (`vitest run`). La API vive en FastAPI. Las tres skills comunitarias están en `.agents/skills/` y sus orígenes están fijados en [skills-lock.json](../skills-lock.json). Las dos internas están en `.skills/`. Los informes anteriores de `estado-actual.md` y `verification.md` recogen la línea base. Los resultados posteriores están fechados en este registro.
+
+| Skill y ubicación | Fuente | Recomendaciones aceptadas | Recomendaciones descartadas o pendientes | Evidencia |
+| --- | --- | --- | --- | --- |
+| [accessibility](../.agents/skills/accessibility/SKILL.md) | [addyosmani/web-quality-skills](https://github.com/addyosmani/web-quality-skills/tree/afa8da942115f2961fdbfa80807ea0b232ff6c00/skills/accessibility) | ✅ Una parada de Tab por gráfico, foco visible, nombre y descripción accesibles. Las flechas recorren los datos. | Las alternativas de imágenes con `alt` no aplican a los gráficos SVG. En la página inspeccionada no hay elementos `<img>`. ❓ El contraste de las etiquetas de los ejes queda pendiente. | Antes había dos paradas de Tab por gráfico. El cambio `2d83297` y la prueba en Chrome confirman una parada, `aria-labelledby` y `aria-describedby` resueltos, y tooltips con flechas. En la revisión actual, las etiquetas de 11–12 px dieron 3,14:1 en el tema oscuro frente al mínimo de 4,5:1. |
+| [vercel-react-best-practices](../.agents/skills/vercel-react-best-practices/SKILL.md) | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills/tree/5a37a6329fbad3666c3207392a6a7c0110e92efb/skills/react-best-practices) | ✅ [js-combine-iterations](../.agents/skills/vercel-react-best-practices/rules/js-combine-iterations.md) para calcular KPI y series en una pasada. ✅ [bundle-dynamic-imports](../.agents/skills/vercel-react-best-practices/rules/bundle-dynamic-imports.md) adaptada a React con `lazy` y `Suspense`. | ❌ `next/dynamic`, [server-cache-react](../.agents/skills/vercel-react-best-practices/rules/server-cache-react.md) y el ejemplo de Route Handlers y Server Actions de [async-api-routes](../.agents/skills/vercel-react-best-practices/rules/async-api-routes.md). Este proyecto renderiza React en el cliente y usa rutas Python para la API. | `0caea88` pasó 8 pruebas, incluidas las de equivalencia. `ea4430f` redujo el JavaScript inicial de 585,85 a 231,40 kB con la misma configuración de build. El manifiesto y la API de FastAPI respaldan los descartes. |
+| [vitest](../.agents/skills/vitest/SKILL.md) | [antfu/skills](https://github.com/antfu/skills/tree/891e3274dce6202665d6ad8bf5c5e629c102f31f/skills/vitest) | ✅ Pruebas de regresión con datos fijos y `TZ=America/Los_Angeles` en ambas funciones de agregación. | ❌ Para esta regresión se descartaron Vite Bundle Optimization y Playwright CLI. La primera mide artefactos y la segunda requiere levantar la interfaz. Se empleó Vitest 4.1.4, compatible con las aserciones usadas, aunque la skill documenta una beta de la versión 5. | Candidatas puntuadas en la [comparación de la fase 3](#comparación-de-candidatas-de-la-fase-3). `de00f1d` corrigió la etiqueta de `2025-12-01` de `Nov 2025` a `Dec 2025`. La ejecución focalizada pasó de 3 fallos a 10 de 10 pruebas correctas. |
+| [formato-financiero](../.skills/formato-financiero/SKILL.md) | Interna, `b62ba58` | ✅ USD entero, porcentajes con un decimal, etiquetas mensuales `en-US` y período real en el encabezado. | ❌ Se descartaron los años fijos en App y en el valor por defecto del encabezado, porque diferían de la API. ❓ `-0%` sigue como observación del formateador de marcas de eje. Node lo reproduce con `-0.1`. El caso no apareció en los ejes observados. | La auditoría de Copilot en una sesión nueva señaló ambos literales. En Chrome se comprobaron `$1,258,147` y `39.4%`. `22556b0` mostró `Dec 2, 2025 – Nov 27, 2026`, cotejado con [la verificación H-01](../verification.md#corrección-del-período-del-encabezado-h-01--2026-12-07). |
+| [verificar-agregacion-mensual](../.skills/verificar-agregacion-mensual/SKILL.md) | Interna, `038bc1c` | ✅ Verificar `YYYY-MM-DD` y comparar el array mensual completo con movimientos de diciembre y enero en orden inverso. | ❌ Ordenar el resultado dentro de la prueba ocultaría un defecto del orden que entrega el cálculo. El contrato de fechas sin hora tampoco requiere convertir los movimientos a instantes UTC y extraer el mes local. | Prueba temporal con 2 de 2 casos en UTC y 2 de 2 en America/Los_Angeles. El contrato se comprobó en el modelo del backend y la prueba conservó el orden de salida. |
+
+### Qué revisar antes de instalar otra skill
+
+Usa las skills comunitarias para técnicas generales de accesibilidad, React o pruebas. Consulta las internas para las convenciones de presentación y el contrato de fechas de este dashboard. En las pruebas del proyecto se indicó al agente la ruta de cada skill interna. Su detección automática depende de la herramienta.
+
+Identifica quién la publica y el alcance de la tarea, lee el `SKILL.md` y sus referencias, y comprueba que los ejemplos corresponden al stack y a sus versiones. Las instalaciones indican adopción. Revisa scripts, descargas, permisos y cualquier envío de datos antes de ejecutar comandos. Busca con `npx skills find` y evalúa primero. Si se aprueba, instala en el proyecto para el agente elegido, conserva el commit de origen y separa el commit de instalación del de aplicación.
+
+### Cómo está escrita la skill de accesibilidad
+
+La descripción indica activarla para auditorías WCAG, lectores de pantalla, navegación por teclado o mejoras de accesibilidad. Organiza el contenido en un flujo de auditoría con evidencias, los cuatro principios de WCAG, comprobaciones manuales y automáticas y referencias. Sus reglas son comprobables. Por ejemplo, puedes verificar que el foco se vea con Tab y que el contraste del texto normal alcance 4,5:1. Una regla del proyecto orienta todo el trabajo de su ámbito, mientras que la skill aporta un procedimiento que se usa cuando la tarea lo requiere.
+
+## Revisión de la guía — 2026-12-07
+
+| Etapa | Estado | Evidencia y límites |
+| --- | --- | --- |
+| Preparación | Cumplida | Rama `feature/agent-skills`, stack y scripts verificados en el manifiesto del frontend, y registro en el banco de memoria. |
+| Fase 1. Accesibilidad | Parcial | Hay evidencia antes y después del teclado y de las relaciones ARIA de los gráficos. En Chrome se inspeccionaron los SVG de ambos gráficos y se comprobó foco visible. El contraste de las etiquetas de 11–12 px del tema oscuro es 3,14:1 y queda por corregir. |
+| Fase 2. React | Entregables comprobados | Los commits `0caea88` y `ea4430f`, los builds comparables, el lint y Chrome respaldan los cambios. Se documentó por qué los ejemplos de Next.js y servidor citados en el registro quedan fuera del frontend Vite. La clasificación describe las reglas revisadas para este proyecto. |
+| Fase 3. Skill elegida | Entregables comprobados | Se compararon tres candidatas con la escala de la guía. La regresión de `de00f1d` tiene evidencia de antes y después. |
+| Fase 4. Skill interna | Entregables comprobados | `formato-financiero` tiene cabecera, objetivo, entradas, salida, cinco criterios comprobables y pasos de verificación. Un chat nuevo auditó sin editar. Se comprobaron dos valores en Chrome y los dos literales del encabezado quedaron registrados. La corrección del período está en el commit separado `22556b0`. `-0%` queda como observación por confirmar en la interfaz. |
+| Fase 5. Documentación y comprobación | Parcial | Registro consolidado y prueba en frío repetida. En el Codespace pasó `docker compose exec -T frontend npm run build -- --outDir /tmp/dashboard-guide-final --emptyOutDir`, sin aviso de tamaño. Pasaron el lint completo y las 11 pruebas de Vitest. El `git status` inicial mostró 179 archivos sin seguimiento en `node_modules/` de la raíz. Son previos a este cierre y están fuera del PR. |
+
+### Evidencia del proceso
+
+- El historial separa los cambios de aplicación del código y el versionado de skills. `cbbad99` agrupó las tres skills externas y el lockfile después de los primeros cambios de aplicación. La guía pedía un commit de instalación por skill antes de aplicarla.
+- El registro de instalación de Vitest muestra `npx skills add`, alcance de proyecto y confirmación. El instalador la registró como universal para varios agentes. El lockfile acredita el origen de las tres skills. La evidencia disponible no basta para confirmar, para cada una, la evaluación completa antes de instalarla, el alcance a un solo agente y toda la secuencia de auditoría sin cambios y aprobación previa.
+- Las comprobaciones personales de la guía y la entrega al instructor requieren evidencia del estudiante o de la plataforma del curso.
+
+### Prueba en frío y contraste
+
+- La primera sesión de Copilot leyó el banco de memoria y las reglas. Explicó las tres skills de `.agents/skills/` y señaló que la línea base de `estado-actual.md` se prestaba a confusión. Se añadió el inventario con las rutas de `.skills/` y se etiquetaron los resultados históricos.
+- En las sesiones nuevas de comprobación se indicaron ambas carpetas en el prompt de solo lectura. La última explicó propósito y cuándo usar cada una de las cinco skills. Quedaron abiertas la autodetección de `.skills/`, la compatibilidad de ejemplos de Vitest 5 fuera de las aserciones probadas, el contraste y la aparición de `-0%` en los ejes. Para repetir la carga de una skill interna, indica la ruta de su `SKILL.md`.
+- Contraste reproducible en Chrome. En ambos gráficos los textos de los ejes tenían relleno `oklch(0.5 0.01 240)` y tamaño 11–12 px. El fondo de las tarjetas era `oklch(0.18 0.012 240)`. La conversión a luminancia relativa dio 3,14:1. El [criterio WCAG 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) exige al menos 4,5:1 para ese texto.
