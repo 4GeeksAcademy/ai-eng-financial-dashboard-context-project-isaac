@@ -15,7 +15,22 @@
 
 ## Skill comunitaria — Vitest — 2026-12-07
 
-- Comparé `antfu/skills/vitest` con `patternsdev/skills/vite-bundle-optimization`. Elegí Vitest para cubrir un error de agrupación mensual con una prueba de regresión.
+### Comparación de candidatas de la fase 3
+
+Revisión completada el 2026-12-07. Escala de la guía de 1 (bajo) a 3 (alto), aplicada al dashboard y al trabajo de esta fase. Consulté `npx skills find vitest`, `npx skills find vite-bundle-optimization` y `npx skills find playwright-cli`. Las instalaciones son una señal de adopción y las puntuaciones se apoyan en el contenido y la procedencia de cada skill.
+
+| Candidata (`SKILL.md`) | ¿Aplica a mi dashboard? | ¿Fuente confiable? | ¿Puedo verificar el resultado? | Total |
+| --- | --- | --- | --- | ---: |
+| [antfu/skills@vitest](https://github.com/antfu/skills/blob/891e3274dce6202665d6ad8bf5c5e629c102f31f/skills/vitest/SKILL.md) | **3**. La suite existente cubre las funciones de agregación de `financial-utils`. | **3**. Anthony Fu publica el código y la guía identifica las fuentes oficiales de Vitest. 51,1 mil instalaciones. | **3**. Una prueba focalizada con `TZ=America/Los_Angeles` comprueba el mes exacto con datos fijos. | **9/9** |
+| [PatternsDev/skills@vite-bundle-optimization](https://github.com/PatternsDev/skills/blob/main/javascript/vite-bundle-optimization/SKILL.md) | **2**. La carga diferida aplica al dashboard. Los ejemplos de Rollup requieren adaptación a [Vite 8 y Rolldown](https://vite.dev/guide/migration#rolldown). | **2**. Patterns.dev publica instrucciones revisables, con ejemplos de plugins de terceros. 713 instalaciones. | **3**. Se pueden comparar el JavaScript inicial y el bloque más grande con dos builds de producción. | **7/9** |
+| [microsoft/playwright-cli@playwright-cli](https://github.com/microsoft/playwright-cli/blob/main/skills/playwright-cli/SKILL.md) | **2**. Permite verificar el encabezado, el foco y los tooltips en el navegador. | **3**. Microsoft mantiene el repositorio del CLI y documenta los comandos y los permisos de la skill. 238,7 mil instalaciones. | **2**. Las comprobaciones de interfaz requieren el CLI, un navegador y el dashboard en ejecución con datos controlados. | **7/9** |
+
+- **Vitest** ganó porque permitió reproducir el desfase de diciembre en las dos funciones afectadas usando la suite existente. La skill parte de Vitest 5 beta y la regresión se ejecutó con las aserciones compatibles de Vitest 4.1.4.
+- **Vite Bundle Optimization** quedó para la investigación de rendimiento. Su visualizador y su ejemplo de `manualChunks` quedaban fuera de la regresión de fechas.
+- **Playwright CLI** quedó como alternativa para verificar la interfaz. Para comprobar el mes asignado por las funciones, Vitest permitía aislar la zona horaria y las entradas con menos preparación.
+
+### Aplicación y verificación
+
 - Con `TZ=America/Los_Angeles`, `computeMonthlyData` y `computeAll` agrupaban `2025-12-01` en `Nov 2025`. Ambos ahora extraen `YYYY-MM` directamente de la fecha sin hora.
 - Validé con Vitest 4.1.4 en una copia temporal del frontend. Antes del cambio hubo 3 fallos, incluidas las dos regresiones. Después pasaron 10 de 10 pruebas tanto en la ejecución focalizada como en la suite completa. El build de TypeScript y Vite terminó correctamente.
 
