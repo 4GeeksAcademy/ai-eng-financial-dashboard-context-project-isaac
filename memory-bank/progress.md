@@ -89,3 +89,8 @@
 
 - El JavaScript inicial se redujo un 60,5 % en bytes y un 58,0 % en gzip. El total con los gráficos aumentó 2023 bytes por la separación de archivos. Se mantuvo el umbral de Vite y el build final no emitió el aviso de 500 kB.
 - `docker compose exec -T frontend npm run build -- --outDir /tmp/dashboard-bundle-verified --emptyOutDir` completó TypeScript y Vite. Pasaron 11 de 11 pruebas de Vitest y ESLint en los cuatro archivos modificados. En Chrome, los dos gráficos conservaron su parada de Tab, la navegación con flechas y el tooltip mensual.
+
+## Lint completo del frontend — 2026-12-07
+
+- En el Codespace de 4Geeks, `docker compose exec -T frontend npm run lint` ejecutó `eslint .` con ESLint 9.39.4 sobre el commit `ea4430f` y terminó con código de salida `0`.
+- Una segunda ejecución con `--max-warnings 0 --format json` verificó 18 archivos analizados, 0 errores y 0 advertencias. El resultado se obtuvo con la configuración de ESLint del proyecto.
