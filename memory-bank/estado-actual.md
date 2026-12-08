@@ -5,7 +5,7 @@
 > - H-01 se corrigió en `22556b0`. [La verificación](../verification.md#corrección-del-período-del-encabezado-h-01--2026-12-07) compara el período nuevo con las fechas de la API.
 > - Las tres skills comunitarias viven en `.agents/skills/` y las dos internas en `.skills/`. El [inventario](progress.md#inventario-y-estado-del-proyecto) enlaza los archivos.
 > - En el Codespace de 4Geeks se volvieron a ejecutar el build de TypeScript y Vite, el lint completo y Vitest 4.1.4. Pasaron el build, el lint y las 11 pruebas del frontend. La suite de backend queda fuera de esta verificación.
-> - El contraste del texto de los ejes sigue pendiente. La revisión en Chrome midió 3,14:1 en etiquetas de 11–12 px frente al mínimo de 4,5:1.
+> - El contraste de los ejes en tema oscuro pasó de 3,14:1 a 5,17:1 en ambos gráficos. [Medición en Chrome](progress.md#contraste-de-los-ejes-en-tema-oscuro--2026-12-07).
 
 Evidencia a 2026-12-07 (Codespaces). Fuentes: [verification.md](../verification.md) («Resultados de ejecución»), [hallazgos-fase-2.md](../hallazgos-fase-2.md) (IDs H-xx) y [validacion-fase-3.md](../validacion-fase-3.md). Las comprobaciones de Codespaces las comunicó el responsable del informe; no se repitieron al crear este archivo.
 
