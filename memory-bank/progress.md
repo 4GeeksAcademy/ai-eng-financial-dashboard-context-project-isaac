@@ -73,3 +73,19 @@
 
 - H-01 corregido. El encabezado deriva las fechas exactas de los mismos movimientos que alimentan los KPI y los gráficos.
 - Rango comparado con `/api/metrics/facets` y comprobado en Chrome. Pasaron 11 pruebas de Vitest y el build. [Evidencia de ejecución](../verification.md#corrección-del-período-del-encabezado-h-01--2026-12-07).
+
+## Carga inicial y tamaño del bundle de Vite — 2026-12-07
+
+- Comparación en el mismo contenedor `frontend` del Codespace de 4Geeks, con Vite 8.0.8. El punto de partida fue `22556b0`. Ambos builds de producción usaron la misma configuración, un directorio temporal y `manifest: true`. Los tamaños se midieron sobre los archivos `.js`; el JavaScript inicial suma el entrypoint y sus imports estáticos según el manifiesto. Para gzip se aplicó `gzipSync` a cada archivo y se sumaron esos tamaños.
+- Un plugin temporal de Vite inspeccionó `chunk.modules` en `generateBundle`. Recharts y React DOM fueron los mayores contribuyentes según `renderedLength`. Los imports estáticos de los dos gráficos arrastraban Recharts al archivo inicial de 585 845 bytes.
+- Las dos tarjetas permanecen en el JavaScript inicial. Sus gráficos SVG se importan de forma diferida cuando hay datos para dibujarlos y comparten `dashboard-plots`. Durante la descarga se conserva el espacio del gráfico. Si la descarga falla, la tarjeta muestra un mensaje de error.
+
+| JavaScript | Antes, bytes | Después, bytes | Antes, gzip | Después, gzip |
+| --- | ---: | ---: | ---: | ---: |
+| Inicial | 585845 | 231403 | 173893 | 73033 |
+| Gráficos diferidos | 0 | 356465 | 0 | 102801 |
+| Total | 585845 | 587868 | 173893 | 175834 |
+| Mayor archivo | 585845 | 356465 | 173893 | 102801 |
+
+- El JavaScript inicial se redujo un 60,5 % en bytes y un 58,0 % en gzip. El total con los gráficos aumentó 2023 bytes por la separación de archivos. Se mantuvo el umbral de Vite y el build final no emitió el aviso de 500 kB.
+- `docker compose exec -T frontend npm run build -- --outDir /tmp/dashboard-bundle-verified --emptyOutDir` completó TypeScript y Vite. Pasaron 11 de 11 pruebas de Vitest y ESLint en los cuatro archivos modificados. En Chrome, los dos gráficos conservaron su parada de Tab, la navegación con flechas y el tooltip mensual.
