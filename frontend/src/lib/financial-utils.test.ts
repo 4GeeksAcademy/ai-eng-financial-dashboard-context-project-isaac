@@ -143,6 +143,17 @@ describe("computeAll", () => {
     });
   });
 
+  it("formats the exact date range from unsorted movements across years", () => {
+    const movements = [
+      { ...sampleMovements[0], create_date: "2026-01-02" },
+      { ...sampleMovements[0], create_date: "2025-12-01" },
+      { ...sampleMovements[0], create_date: "2025-12-31" },
+    ];
+
+    expect(computeAll(movements).period).toBe("Dec 1, 2025 – Jan 2, 2026");
+    expect(computeAll([movements[0]]).period).toBe("Jan 2, 2026");
+  });
+
   it("returns empty monthlyData and zero metrics for empty array", () => {
     const result = computeAll([]);
 
@@ -153,6 +164,7 @@ describe("computeAll", () => {
       profitPercent: 0,
     });
     expect(result.monthlyData).toEqual([]);
+    expect(result.period).toBeNull();
   });
 });
 

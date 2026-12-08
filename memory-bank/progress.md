@@ -68,3 +68,8 @@
 - Copilot confirmó el hallazgo H-01. `frontend/src/App.tsx:50` pasa `2024 - Full Year` y `frontend/src/components/dashboard/dashboard-header.tsx:7` tiene otro valor fijo. El encabezado debería derivar del rango real. En Chrome, el encabezado mostró `2024 - Full Year` y ambos gráficos anunciaron `Dec 2025` a `Nov 2026`. `curl -fsS --max-time 5 http://localhost:8000/api/metrics/facets` no pudo conectarse al backend, por lo que falta revalidar `min_date` y `max_date` en la API.
 - Evidencia en Chrome. `TOTAL INCOME` mostró `$1,258,147` y `PROFIT MARGIN` mostró `39.4%`. Al navegar con Tab y flecha derecha, `Jan 2026` coincidió en el eje y en los tooltips de ambos gráficos. El tooltip de ingresos mostró `$119,248` y el de margen, `66.4%`.
 - Copilot señaló un posible `-0%` en las marcas del eje de margen (`frontend/src/components/dashboard/profit-percent-chart.tsx:109`). La expresión `(-0.1).toFixed(0) + "%"` devolvió `-0%` en Node. Ese valor no apareció en los ejes observados en Chrome.
+
+## Corrección del encabezado del dashboard — 2026-12-07
+
+- H-01 corregido. El encabezado deriva las fechas exactas de los mismos movimientos que alimentan los KPI y los gráficos.
+- Rango comparado con `/api/metrics/facets` y comprobado en Chrome. Pasaron 11 pruebas de Vitest y el build. [Evidencia de ejecución](../verification.md#corrección-del-período-del-encabezado-h-01--2026-12-07).
