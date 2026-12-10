@@ -4,8 +4,8 @@ import {
   type MonthlyDataPoint,
 } from "./financial-types";
 
-function toYearMonthKey(value: Date): string {
-  return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}`;
+function toYearMonthKey(value: string): string {
+  return value.slice(0, 7);
 }
 
 function formatMonthYearLabel(yearMonthKey: string): string {
@@ -39,7 +39,7 @@ export function computeMonthlyData(
   const monthlyMap: Record<string, { income: number; outcome: number }> = {};
 
   for (const m of movements) {
-    const yearMonthKey = toYearMonthKey(new Date(m.create_date));
+    const yearMonthKey = toYearMonthKey(m.create_date);
     if (!monthlyMap[yearMonthKey]) {
       monthlyMap[yearMonthKey] = { income: 0, outcome: 0 };
     }
@@ -64,6 +64,77 @@ export function computeMonthlyData(
         profitPercent,
       };
     });
+}
+
+const periodDateFormatter = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+function formatPeriod(startDate: string, endDate: string): string {
+  const start = periodDateFormatter.format(new Date(startDate));
+  if (startDate === endDate) return start;
+  const end = periodDateFormatter.format(new Date(endDate));
+  return `${start} – ${end}`;
+}
+
+export function computeAll(movements: FinancialMovement[]): {
+  metrics: KPIMetrics
+  monthlyData: MonthlyDataPoint[]
+  period: string | null
+} {
+  let totalIncome = 0
+  let totalOutcome = 0
+  let startDate = movements[0]?.create_date ?? ""
+  let endDate = startDate
+  const monthlyMap: Record<string, { income: number; outcome: number }> = {}
+
+  for (const m of movements) {
+    if (m.create_date < startDate) startDate = m.create_date
+    if (m.create_date > endDate) endDate = m.create_date
+
+    if (m.operation_type === "income") {
+      totalIncome += m.amount
+    } else {
+      totalOutcome += m.amount
+    }
+
+    const yearMonthKey = toYearMonthKey(m.create_date)
+    if (!monthlyMap[yearMonthKey]) {
+      monthlyMap[yearMonthKey] = { income: 0, outcome: 0 }
+    }
+
+    if (m.operation_type === "income") {
+      monthlyMap[yearMonthKey].income += m.amount
+    } else {
+      monthlyMap[yearMonthKey].outcome += m.amount
+    }
+  }
+
+  const profit = totalIncome - totalOutcome
+  const profitPercent = totalIncome > 0 ? (profit / totalIncome) * 100 : 0
+
+  const monthlyData = Object.keys(monthlyMap)
+    .sort()
+    .map((yearMonthKey) => {
+      const { income, outcome } = monthlyMap[yearMonthKey]
+      const monthProfit = income - outcome
+      const monthProfitPercent = income > 0 ? (monthProfit / income) * 100 : 0
+      return {
+        month: formatMonthYearLabel(yearMonthKey),
+        income,
+        outcome,
+        profitPercent: monthProfitPercent,
+      }
+    })
+
+  return {
+    metrics: { totalIncome, totalOutcome, profit, profitPercent },
+    monthlyData,
+    period: startDate ? formatPeriod(startDate, endDate) : null,
+  }
 }
 
 export function formatCurrency(value: number): string {

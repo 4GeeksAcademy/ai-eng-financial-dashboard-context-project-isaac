@@ -398,5 +398,11 @@ docker compose exec backend pytest tests/ --cov=app --cov-report=term
 - ❌ **NO** usa base de datos persistente (todo en memoria)
 - ❓ Directorios `.agents/` y `memory-bank/` no existen en el repositorio (`AGENTS.md` los referencia; `README.md` pide crearlos)
 
-**Estado de verificación**: 🟡 **PARCIAL** — pendientes las suites de pruebas y la corrección del encabezado `2024 - Full Year`
+**Estado de verificación inicial**: 🟡 **PARCIAL** — pendientes las suites de pruebas y la corrección del encabezado `2024 - Full Year`
 
+## Corrección del período del encabezado (H-01) — 2026-12-07
+
+- En el Codespace de 4Geeks, `docker compose ps` mostró `frontend` y `backend` en `Up`. Por separado, `GET /health` en el puerto 8000 respondió HTTP 200 con `{"status":"ok"}`.
+- Antes del cambio, Chrome mostró `2024 - Full Year`. `GET /api/metrics/facets` en el puerto 8000 respondió HTTP 200 con `min_date=2025-12-02` y `max_date=2026-11-27`. Los extremos coincidieron con los de los 360 movimientos que devolvió `/api/metrics` a través del proxy de Vite.
+- Después del cambio, Chrome mostró `Dec 2, 2025 – Nov 27, 2026`. `computeAll` obtiene las fechas mínima y máxima en la misma pasada que ya calcula los KPI y los datos mensuales. El encabezado solo presenta el rango cuando hay movimientos.
+- `docker compose exec -T -e TZ=America/Los_Angeles frontend npm test` pasó 11 de 11 pruebas, incluida la regresión con movimientos desordenados de dos años. `docker compose exec -T frontend npm run build -- --outDir /tmp/dashboard-range-build` completó TypeScript y Vite. Vite avisó de la salida temporal fuera del proyecto y del chunk superior a 500 kB.

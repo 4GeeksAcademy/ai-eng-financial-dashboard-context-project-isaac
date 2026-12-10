@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  computeAll,
   computeKPIs,
   computeMonthlyData,
   formatCurrency,
@@ -60,6 +61,113 @@ describe("computeKPIs", () => {
   });
 });
 
+describe("computeAll", () => {
+  it("returns same results as separate computeKPIs + computeMonthlyData", () => {
+    const result = computeAll(sampleMovements);
+    expect(result.metrics).toEqual(computeKPIs(sampleMovements));
+    expect(result.monthlyData).toEqual(computeMonthlyData(sampleMovements));
+  });
+
+  it("handles multiple months, decimal amounts, and a month with only expenses", () => {
+    const mixedMovements: FinancialMovement[] = [
+      {
+        create_date: "2024-01-10",
+        amount: 1000.5,
+        operation_type: "income",
+        category: "sales",
+        business_type: "B2B",
+      },
+      {
+        create_date: "2024-01-15",
+        amount: 250.75,
+        operation_type: "outcome",
+        category: "suppliers",
+        business_type: "B2B",
+      },
+      {
+        create_date: "2024-02-01",
+        amount: 500,
+        operation_type: "income",
+        category: "sales",
+        business_type: "B2C",
+      },
+      {
+        create_date: "2024-03-05",
+        amount: 350.0,
+        operation_type: "outcome",
+        category: "operational",
+        business_type: "B2B",
+      },
+      {
+        create_date: "2024-03-12",
+        amount: 120.3,
+        operation_type: "outcome",
+        category: "suppliers",
+        business_type: "B2C",
+      },
+    ];
+
+    const result = computeAll(mixedMovements);
+
+    expect(result.metrics).toEqual({
+      totalIncome: 1500.5,
+      totalOutcome: 721.05,
+      profit: 779.45,
+      profitPercent: (779.45 / 1500.5) * 100,
+    });
+
+    expect(result.monthlyData).toHaveLength(3);
+
+    // January: income 1000.5, outcome 250.75
+    expect(result.monthlyData[0]).toEqual({
+      month: "Jan 2024",
+      income: 1000.5,
+      outcome: 250.75,
+      profitPercent: ((1000.5 - 250.75) / 1000.5) * 100,
+    });
+
+    // February: income 500, outcome 0
+    expect(result.monthlyData[1]).toEqual({
+      month: "Feb 2024",
+      income: 500,
+      outcome: 0,
+      profitPercent: 100,
+    });
+
+    // March: income 0, outcome 350 + 120.3 = 470.3
+    expect(result.monthlyData[2]).toEqual({
+      month: "Mar 2024",
+      income: 0,
+      outcome: 470.3,
+      profitPercent: 0,
+    });
+  });
+
+  it("formats the exact date range from unsorted movements across years", () => {
+    const movements = [
+      { ...sampleMovements[0], create_date: "2026-01-02" },
+      { ...sampleMovements[0], create_date: "2025-12-01" },
+      { ...sampleMovements[0], create_date: "2025-12-31" },
+    ];
+
+    expect(computeAll(movements).period).toBe("Dec 1, 2025 – Jan 2, 2026");
+    expect(computeAll([movements[0]]).period).toBe("Jan 2, 2026");
+  });
+
+  it("returns empty monthlyData and zero metrics for empty array", () => {
+    const result = computeAll([]);
+
+    expect(result.metrics).toEqual({
+      totalIncome: 0,
+      totalOutcome: 0,
+      profit: 0,
+      profitPercent: 0,
+    });
+    expect(result.monthlyData).toEqual([]);
+    expect(result.period).toBeNull();
+  });
+});
+
 describe("computeMonthlyData", () => {
   it("returns chronological year-month points with aggregated totals", () => {
     const unsortedCrossYearMovements: FinancialMovement[] = [
@@ -100,6 +208,29 @@ describe("computeMonthlyData", () => {
       outcome: 0,
       profitPercent: 100,
     });
+  });
+});
+
+describe("date-only monthly grouping", () => {
+  it.each([
+    { name: "computeMonthlyData", group: computeMonthlyData },
+    {
+      name: "computeAll",
+      group: (movements: FinancialMovement[]) => computeAll(movements).monthlyData,
+    },
+  ])("$name keeps the first day in its calendar month", ({ group }) => {
+    const movements: FinancialMovement[] = [
+      { ...sampleMovements[0], create_date: "2025-12-01" },
+    ];
+
+    expect(group(movements)).toEqual([
+      {
+        month: "Dec 2025",
+        income: 1000,
+        outcome: 0,
+        profitPercent: 100,
+      },
+    ]);
   });
 });
 

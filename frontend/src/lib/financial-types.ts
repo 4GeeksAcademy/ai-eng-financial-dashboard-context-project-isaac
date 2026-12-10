@@ -3,7 +3,7 @@ export type Category = 'suppliers' | 'sales' | 'operational' | 'administrative' 
 export type BusinessType = 'B2B' | 'B2C'
 
 export interface FinancialMovement {
-  create_date: string // ISO date
+  create_date: string // ISO calendar date (YYYY-MM-DD), without time
   amount: number
   operation_type: OperationType
   category: Category
